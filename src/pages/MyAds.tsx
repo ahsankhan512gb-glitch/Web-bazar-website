@@ -18,11 +18,18 @@ export const MyAds = () => {
       try {
         const q = query(
           collection(db, 'ads'),
-          where('userId', '==', user.uid),
-          orderBy('createdAt', 'desc')
+          where('userId', '==', user.uid)
         );
         const snapshot = await getDocs(q);
-        const adsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ad));
+        let adsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ad));
+        
+        // Local sort to avoid index requirement
+        adsData.sort((a, b) => {
+          const timeA = (a.createdAt as any)?.seconds || 0;
+          const timeB = (b.createdAt as any)?.seconds || 0;
+          return timeB - timeA;
+        });
+
         setAds(adsData);
       } catch (error) {
         handleFirestoreError(error, OperationType.LIST, 'ads');

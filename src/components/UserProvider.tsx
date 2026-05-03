@@ -25,15 +25,20 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (authUser) => {
       if (authUser) {
-        // Sync user to firestore if needed
-        const userDoc = await getDoc(doc(db, 'users', authUser.uid));
-        if (!userDoc.exists()) {
-          await setDoc(doc(db, 'users', authUser.uid), {
-            displayName: authUser.displayName,
-            photoURL: authUser.photoURL,
-            email: authUser.email,
-            createdAt: serverTimestamp(),
-          });
+        try {
+          // Sync user to firestore if needed
+          const userDoc = await getDoc(doc(db, 'users', authUser.uid));
+          if (!userDoc.exists()) {
+            await setDoc(doc(db, 'users', authUser.uid), {
+              displayName: authUser.displayName,
+              photoURL: authUser.photoURL,
+              email: authUser.email,
+              createdAt: serverTimestamp(),
+            });
+          }
+        } catch (error) {
+          console.error("User sync error:", error);
+          // We don't block here because the auth user is valid
         }
         setUser(authUser);
       } else {

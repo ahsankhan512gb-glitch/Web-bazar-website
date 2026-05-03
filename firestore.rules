@@ -27,19 +27,17 @@ service cloud.firestore {
         && data.price is number && data.price >= 0
         && data.category is string
         && data.location is string
-        && data.images is list && data.images.size() <= 10
+        && data.images is list && data.images.size() <= 12
         && (data.images.size() == 0 || data.images[0] is string);
     }
 
     match /ads/{adId} {
       allow read: if true;
       allow create: if isSignedIn() 
-        && request.auth.token.email_verified == true
         && isValidAd(request.resource.data)
         && request.resource.data.createdAt == request.time
         && request.resource.data.status == 'active';
       allow update: if (isOwner(resource.data.userId)
-        && request.auth.token.email_verified == true
         && isValidAd(request.resource.data)
         && request.resource.data.userId == resource.data.userId
         && request.resource.data.createdAt == resource.data.createdAt
@@ -51,7 +49,7 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow read: if true;
-      allow write: if isOwner(userId) && request.auth.token.email_verified == true;
+      allow write: if isOwner(userId);
     }
 
     match /conversations/{conversationId} {

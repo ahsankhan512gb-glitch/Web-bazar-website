@@ -19,19 +19,22 @@ export const Home = () => {
     const fetchAds = async () => {
       setLoading(true);
       try {
+        // We only use 'status' in the server-side query to minimize index requirements
+        // Adding more 'where' clauses like 'location' would require composite indexes
         let q = query(
           collection(db, 'ads'),
           where('status', '==', 'active'),
-          limit(32)
+          limit(100) // Fetch a bit more to allow local filtering
         );
-
-        if (selectedCity !== 'Pakistan') {
-          q = query(q, where('location', '==', selectedCity));
-        }
 
         const snapshot = await getDocs(q);
         let adsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ad));
         
+        // Local filtering for location to avoid composite index requirement
+        if (selectedCity !== 'Pakistan') {
+          adsData = adsData.filter(ad => ad.location === selectedCity);
+        }
+
         // Manual sort by date to avoid index requirement
         adsData.sort((a, b) => {
           const timeA = (a.createdAt as any)?.seconds || 0;
@@ -39,7 +42,7 @@ export const Home = () => {
           return timeB - timeA;
         });
 
-        setRecentAds(adsData);
+        setRecentAds(adsData.slice(0, 32)); // Show top 32 after sorting/filtering
       } catch (error) {
         console.error("Ad fetch error:", error);
         handleFirestoreError(error, OperationType.LIST, 'ads');

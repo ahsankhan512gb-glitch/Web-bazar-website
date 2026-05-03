@@ -13,8 +13,21 @@ export const Navbar = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showUserMenu, setShowUserMenu] = useState(false);
 
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
   const handleLogin = async () => {
-    await signInWithGoogle();
+    setIsLoggingIn(true);
+    try {
+      const user = await signInWithGoogle();
+      if (!user) {
+        alert("Login failed. Please make sure you have added this domain to your Firebase Authorized Domains.");
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      alert("Login failed. Check console for details.");
+    } finally {
+      setIsLoggingIn(false);
+    }
   };
 
   const handleLogout = async () => {
@@ -78,8 +91,12 @@ export const Navbar = () => {
                 </div>
               </div>
             ) : (
-              <button onClick={handleLogin} className="text-xs md:text-sm font-black text-[#002f34] uppercase border-b-2 border-[#002f34] hover:border-transparent transition-all">
-                Login
+              <button 
+                onClick={handleLogin} 
+                disabled={isLoggingIn}
+                className="text-xs md:text-sm font-black text-[#002f34] uppercase border-b-2 border-[#002f34] hover:border-transparent transition-all disabled:opacity-50"
+              >
+                {isLoggingIn ? 'Logging in...' : 'Login'}
               </button>
             )}
 
