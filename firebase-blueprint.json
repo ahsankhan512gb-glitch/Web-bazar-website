@@ -1,0 +1,76 @@
+{
+  "entities": {
+    "Ad": {
+      "title": "Ad",
+      "description": "A classified advertisement posted by a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the seller" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "category": { "type": "string" },
+        "location": { "type": "string" },
+        "images": { "type": "array", "items": { "type": "string" }, "description": "URLs of hosted images" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["active", "sold", "deleted"] },
+        "views": { "type": "number" }
+      },
+      "required": ["userId", "title", "price", "category", "location", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Public profile of a user.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "location": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A chat session between two users about an ad.",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array", "items": { "type": "string" }, "description": "UIDs of both users" },
+        "adId": { "type": "string" },
+        "lastMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "adId", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "An individual message in a conversation.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/ads/{adId}": {
+      "schema": "Ad",
+      "description": "Collection of all advertisements."
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles indexed by UID."
+    },
+    "/conversations/{conversationId}": {
+      "schema": "Conversation",
+      "description": "List of active chats."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Message history for a conversation."
+    }
+  }
+}
