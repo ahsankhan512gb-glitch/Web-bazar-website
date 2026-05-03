@@ -37,6 +37,10 @@ export const Navbar = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!searchQuery.trim()) {
+      navigate('/');
+      return;
+    }
     navigate(`/search?q=${encodeURIComponent(searchQuery)}&city=${encodeURIComponent(selectedCity)}`);
   };
 
@@ -164,10 +168,10 @@ export const Navbar = () => {
 
         {/* Row 3: Horizontal Categories */}
         <div className="flex items-center gap-4 md:gap-7 pb-2 overflow-x-auto scrollbar-hide text-[11px] md:text-[13px] font-bold text-[#002f34] border-t border-gray-100 pt-3 touch-pan-x no-scrollbar">
-           <button className="flex items-center gap-1 uppercase tracking-tight shrink-0 cursor-pointer hover:text-teal-600 transition-colors whitespace-nowrap group">
+           <Link to="/categories" className="flex items-center gap-1 uppercase tracking-tight shrink-0 cursor-pointer hover:text-teal-600 transition-colors whitespace-nowrap group">
              <span className="w-5 h-5 bg-[#002f34] text-white rounded-full flex items-center justify-center text-[10px] group-hover:bg-teal-600 transition-colors">C</span>
              All Categories <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"/></svg>
-           </button>
+           </Link>
            {CATEGORIES.map(cat => (
              <Link key={cat.name} to={`/category/${cat.name}`} className="hover:text-teal-600 transition-colors shrink-0 uppercase tracking-tight whitespace-nowrap flex items-center gap-2 group">
                <div className="w-6 h-6 rounded-full overflow-hidden bg-gray-100 border border-gray-200 group-hover:border-teal-300 transition-colors">

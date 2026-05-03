@@ -24,13 +24,14 @@ export const CategoryPage = () => {
           where('category', '==', categoryName)
         );
 
+        const snapshot = await getDocs(q);
+        let adsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ad));
+        
+        // Local filtering for location to avoid composite index requirement
         if (selectedCity !== 'Pakistan') {
-          q = query(q, where('location', '==', selectedCity));
+          adsData = adsData.filter(ad => ad.location === selectedCity);
         }
 
-        const snapshot = await getDocs(q);
-        const adsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ad));
-        
         // Date sort
         adsData.sort((a, b) => {
           const timeA = (a.createdAt as any)?.seconds || 0;

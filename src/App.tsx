@@ -14,6 +14,7 @@ import { MyAds } from './pages/MyAds';
 import { Search } from './pages/Search';
 import { CategoryPage } from './pages/CategoryPage';
 import { Chat } from './pages/Chat';
+import { Categories } from './pages/Categories';
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
               <Route path="/my-ads" element={<MyAds />} />
               <Route path="/search" element={<Search />} />
               <Route path="/category/:categoryName" element={<CategoryPage />} />
+              <Route path="/categories" element={<Categories />} />
               <Route path="/chat" element={<Chat />} />
             </Routes>
           </main>

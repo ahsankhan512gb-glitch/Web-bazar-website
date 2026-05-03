@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { doc, getDoc, updateDoc, increment, collection, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, increment, collection, addDoc, serverTimestamp, query, where, getDocs, deleteDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { Ad, OperationType } from '../types';
 import { handleFirestoreError } from '../errorHandling';
@@ -16,6 +16,7 @@ export const AdDetails = () => {
   const [seller, setSeller] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [actionLoading, setActionLoading] = useState(false);
 
   const startChat = async () => {
     if (!user) return alert('Please login to chat with the seller');
@@ -47,6 +48,25 @@ export const AdDetails = () => {
       navigate('/chat');
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const handleToggleStatus = async () => {
+    if (!ad) return;
+    const newStatus = ad.status === 'active' ? 'inactive' : 'active';
+    setActionLoading(true);
+    try {
+      await updateDoc(doc(db, 'ads', ad.id!), {
+        status: newStatus,
+        updatedAt: serverTimestamp()
+      });
+      setAd({ ...ad, status: newStatus });
+      alert(`Ad ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully`);
+    } catch (error) {
+      alert("Failed to update ad status.");
+      handleFirestoreError(error, OperationType.UPDATE, `ads/${ad.id}`);
+    } finally {
+      setActionLoading(false);
     }
   };
 
@@ -184,6 +204,19 @@ export const AdDetails = () => {
               >
                 <MessageCircle className="w-5 h-5" /> Chat
               </button>
+
+              {user?.uid === ad?.userId && (
+                <div className="mt-8 pt-8 border-t border-gray-100 flex flex-col gap-3">
+                  <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Manage your ad</h4>
+                  <button 
+                    onClick={handleToggleStatus}
+                    disabled={actionLoading}
+                    className="w-full bg-teal-600 text-white font-black py-3 rounded-[4px] text-xs uppercase tracking-widest hover:bg-teal-700 transition-all disabled:opacity-50"
+                  >
+                    {actionLoading ? '...' : ad.status === 'active' ? 'Deactivate Ad' : 'Activate Ad'}
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="bg-white p-6 md:p-8 rounded-[4px] shadow-sm border border-gray-200">

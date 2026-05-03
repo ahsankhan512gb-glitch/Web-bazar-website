@@ -112,21 +112,6 @@ export const PostAd = () => {
     );
   }
 
-  if (!user.emailVerified) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 bg-[#f2f4f5]">
-        <h2 className="text-2xl font-black mb-2 text-[#002f34]">Email Verification Required</h2>
-        <p className="text-gray-600 mb-6 text-center max-w-sm">Please verify your email address to post ads on OLX. Check your inbox for a verification link.</p>
-        <button 
-          onClick={() => navigate('/')}
-          className="bg-[#002f34] text-white px-8 py-3 rounded-[4px] font-bold hover:bg-[#003f46]"
-        >
-          Back to Home
-        </button>
-      </div>
-    );
-  }
-
   return (
     <div className="bg-[#f2f4f5] min-h-screen py-12 text-[#002f34]">
       <div className="max-w-3xl mx-auto px-4">

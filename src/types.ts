@@ -9,7 +9,7 @@ export interface Ad {
   images: string[];
   createdAt: any;
   updatedAt: any;
-  status: 'active' | 'sold' | 'deleted';
+  status: 'active' | 'inactive' | 'sold' | 'deleted';
   views: number;
 }
 

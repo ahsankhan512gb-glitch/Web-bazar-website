@@ -23,13 +23,14 @@ export const Search = () => {
           where('status', '==', 'active')
         );
 
-        if (city !== 'Pakistan') {
-          q = query(q, where('location', '==', city));
-        }
-
         const snapshot = await getDocs(q);
         let results = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Ad));
         
+        // Local filtering for location
+        if (city !== 'Pakistan') {
+          results = results.filter(ad => ad.location === city);
+        }
+
         // Simple client-side search for title
         if (queryText) {
           results = results.filter(ad => 
